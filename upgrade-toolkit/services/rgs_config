@@ -1,0 +1,36 @@
+#!/bin/bash
+# v45-safe rgs_config (no batocera-save-overlay; safe across Batocera upgrades)
+
+start() {
+    # Remove recovery ES configs if present
+    rm -rf /userdata/system/configs/emulationstation/recovery/*
+
+    # Install LGL/RGS Wine lightgun + DemulShooter bridge daemon (not shipped in v45)
+    if [ -f /userdata/system/rgs/fix/batocera-wine-guns ] && [ ! -e /usr/bin/batocera-wine-guns ]; then
+        cp /userdata/system/rgs/fix/batocera-wine-guns /usr/bin/batocera-wine-guns
+        chmod +x /usr/bin/batocera-wine-guns
+    fi
+
+    # Add xdg-open helper if not present in v45
+    if [ -f /userdata/system/rgs/fix/xdg-open ] && [ ! -e /usr/bin/xdg-open ]; then
+        cp /userdata/system/rgs/fix/xdg-open /usr/bin/xdg-open
+        chmod +x /usr/bin/xdg-open
+    fi
+}
+
+stop() {
+    :
+}
+
+case "$1" in
+    start)
+        start &
+        ;;
+    stop)
+        stop
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac

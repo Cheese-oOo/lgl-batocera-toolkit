@@ -1,0 +1,23 @@
+#!/bin/bash
+
+start() {
+    python3 /userdata/system/lgl_v45_patches/apply_v45_patches.py
+
+    [ -x /userdata/system/switch/extra/batocera-switch-startup ] && /userdata/system/switch/extra/batocera-switch-startup
+
+    [ -x /userdata/system/pro-custom.sh ] && /userdata/system/pro-custom.sh &
+
+    [ -f /userdata/system/configs/bua/restore_desktop_entry.sh ] && bash "/userdata/system/configs/bua/restore_desktop_entry.sh" &
+}
+
+case "$1" in
+    start|"")
+        start
+        ;;
+    stop)
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}"
+        exit 1
+        ;;
+esac

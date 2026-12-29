@@ -7,6 +7,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PLAYLISTS_ONLY=0
 TAGS_ONLY=0
 REMOVE_DEMOS=0
+WITH_RECOIL=0
+WITH_RECOIL_OVERRIDES=0
 NO_BACKUP=0
 USERDATA_DIR="/userdata"
 
@@ -19,12 +21,14 @@ playlists into /userdata/system/configs/emulationstation/ safely without
 touching /boot/overlay, es_settings.cfg, or pre-existing custom collections.
 
 Options:
-  --playlists-only       Only install the 19 custom-*.cfg playlist files
-  --tags-only            Only install resources/gamesdb.xml lightgun tags
-  --remove-stock-demos   Also remove Batocera's 28 bundled stock demos
-  --no-backup            Do not create gamesdb.xml.bak before overwriting
-  --userdata-dir <path>  Target userdata directory (default: /userdata)
-  -h, --help             Show this help message
+  --playlists-only         Only install the 19 custom-*.cfg playlist files
+  --tags-only              Only install resources/gamesdb.xml lightgun tags
+  --with-recoil            Also install Sinden per-game recoil switcher (Sinden guns only)
+  --with-recoil-overrides  Also merge 147 LGL Sinden recoil presets into batocera.conf
+  --remove-stock-demos     Also remove Batocera's 28 bundled stock demos
+  --no-backup              Do not create .bak files before overwriting
+  --userdata-dir <path>    Target userdata directory (default: /userdata)
+  -h, --help               Show this help message
 EOF
 }
 
@@ -36,6 +40,15 @@ while [ "$#" -gt 0 ]; do
       ;;
     --tags-only)
       TAGS_ONLY=1
+      shift
+      ;;
+    --with-recoil)
+      WITH_RECOIL=1
+      shift
+      ;;
+    --with-recoil-overrides)
+      WITH_RECOIL=1
+      WITH_RECOIL_OVERRIDES=1
       shift
       ;;
     --remove-stock-demos)
@@ -102,6 +115,13 @@ fi
 
 if [ "$REMOVE_DEMOS" -eq 1 ]; then
   bash "${SCRIPT_DIR}/remove_stock_demos.sh" --userdata-dir "$USERDATA_DIR"
+fi
+
+if [ "$WITH_RECOIL" -eq 1 ]; then
+  recoil_args=(--userdata-dir "$USERDATA_DIR")
+  [ "$WITH_RECOIL_OVERRIDES" -eq 1 ] && recoil_args+=(--merge-overrides)
+  [ "$NO_BACKUP" -eq 1 ] && recoil_args+=(--no-backup)
+  bash "${REPO_ROOT}/recoil/install_sinden_recoil.sh" "${recoil_args[@]}"
 fi
 
 cat <<'EOF'
