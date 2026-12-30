@@ -1,3 +1,15 @@
+<p align="center">
+  <img src="../assets/upgrade-banner.svg" alt="LGL v43 to Batocera v45 Upgrade Guide" width="100%" />
+</p>
+
+<p align="center">
+  <a href="../README.md">← Toolkit Home</a> ·
+  <strong>Upgrade Guide</strong> ·
+  <a href="GAME_AND_SYSTEM_FIXES.md">Game &amp; System Fixes</a> ·
+  <a href="ALIENS_EXTERMINATION_WINE_FIX.md">Aliens Wine Fix</a> ·
+  <a href="../recoil/README.md">Sinden Recoil</a>
+</p>
+
 # LGL v43 → Batocera v45 (Butterfly) Upgrade Guide & Fixes
 
 How to upgrade an **LGL Batocera v43** image (x86_64 PC / mini-PC) cleanly onto **Batocera v45 / Butterfly** (and future `v46+` builds) without `/boot/overlay` breakages, keeping custom Wine/TeknoParrot `.wsquashfs` games, Chihiro `.squashfs`, ArcadeDuck, OpenRaven, Keisho, lightgun tags, and per-game Sinden recoil working automatically.
@@ -97,7 +109,7 @@ Still inside `lgl-batocera-toolkit`:
 # Install gamesdb.xml gun tags + 19 franchise playlists (safe, never touches es_settings.cfg):
 bash tools/install.sh
 
-# Or also merge all 147 LGL Sinden Single/Machine-Gun recoil presets (Sinden guns only):
+# Or also merge all 144 LGL Sinden Single/Machine-Gun recoil presets (Sinden guns only):
 # bash tools/install.sh --with-recoil-overrides
 ```
 
@@ -119,7 +131,7 @@ Several LGL v43/v45 bugs affect **2-player Sinden reliability**, ***The House of
 
 3. ***Point Blank X* (`namcoes3`) P2 coin & trigger reliability:**
    - **Cause:** `PointBlankX_BepInEx_DemulShooter_Plugin.ini` listens on a single shared `COIN=53` (`KEY_5`), whereas `_LGL_PLAYER_MAPPING` defaults Gun 2 `BTN_1` to `KEY_6`. Additionally, older `batocera-wine-guns` copies sort `/dev/input/event*` lexicographically (`event10` before `event2`) and suppress triggers near screen edges even on games that lack a DemulShooter reload field (`pbx`, `rha`, `mib`, `pvz`).
-   - **Fix:** Copy [`upgrade-toolkit/keys/Point Blank X (demul).wsquashfs.keys`](../upgrade-toolkit/keys/Point%20Blank%20X%20(demul).wsquashfs.keys) into `/userdata/roms/namcoes3/` (maps Gun 2 Rear-Right `1` → `KEY_5`), and run `post_upgrade_check.py --fix` to patch `batocera-wine-guns`. Boot sync in `apply_v45_patches.py` automatically propagates updates from `/userdata/system/rgs/fix/batocera-wine-guns` to `/usr/bin/batocera-wine-guns`.
+   - **Fix:** Copy [`upgrade-toolkit/keys/Point Blank X (demul).wsquashfs.keys`](../upgrade-toolkit/keys/Point%20Blank%20X%20%28demul%29.wsquashfs.keys) into `/userdata/roms/namcoes3/` (maps Gun 2 Rear-Right `1` → `KEY_5`), and run `post_upgrade_check.py --fix` to patch `batocera-wine-guns`. Boot sync in `apply_v45_patches.py` automatically propagates updates from `/userdata/system/rgs/fix/batocera-wine-guns` to `/usr/bin/batocera-wine-guns`.
 
 4. ***The House of the Dead: Remake* (`arcadepc`) dark *"Play to Start"* freeze + Sinden Start/Coin mapping:**
    - **Cause:** Running `The House of the Dead Remake.wsquashfs` under `wine-9.22-amd64` with v45 `ntsync` and AMD RADV stalls Unity 2020.3's Media Foundation `MainMenuMovieController` on a near-black *"Play to Start"* attract screen, and the Arcade Mod expects `KEY_1` / `KEY_2` to start P1 / P2.
@@ -135,9 +147,10 @@ Several LGL v43/v45 bugs affect **2-player Sinden reliability**, ***The House of
 6. **Optional Sega Model 2 cleanup (if using native v45 Keisho `.zip` ROMs):**
    - If you run Batocera v45's native **Keisho** core with `bel.zip`, `gunblade.zip`, `hotd.zip`, `vcop2.zip`, you can optionally delete the 4 legacy Wine `.wsquashfs` duplicates (`Behind Enemy Lines`, `Gunblade NY`, `The House of The Dead`, `Virtua Cop 2`) and prune their playlist/config entries to avoid duplicate wheel entries. This repo keeps both formats in playlists/recoil presets for stock LGL v43 compatibility.
 
-7. ***Aliens: Extermination* (`globalvr`) & Additional Per-Game / Per-System Fixes:**
+7. ***Aliens: Extermination* (`globalvr`), Hypseus-Singe 4K Borders & Additional Per-Game / Per-System Fixes:**
    - *Aliens: Extermination* crashes ~20s after TeknoParrot's *"Have Fun!"* (`0x00456DF1`) on every Wine runner because Wine rounds `.text` `SizeOfRawData` (`0x55DB6`) to 512 bytes instead of 4 KB, truncating 505 bytes of the HASP emulator + EEPROM. See [`docs/ALIENS_EXTERMINATION_WINE_FIX.md`](ALIENS_EXTERMINATION_WINE_FIX.md) and the automated GF(2) CRC32-preserving patcher [`tools/fix_aliens_extermination_wine.py`](../tools/fix_aliens_extermination_wine.py).
-   - For the full collected reference covering *The House of the Dead* series (*Remake*, *Scarlet Dawn*, *HOTD 3*, Model 2 `keisho`), *Point Blank X*, *Crisis Zone* (MAME & PS2), *Super Mario Brutality*, Sega CD (Menacer/Justifiers), SNES (hidden games + recoil), Atari 800 (no XG-1), and system-wide `use_guns=1` / `lightgun_map=true` baselines, see [`docs/GAME_AND_SYSTEM_FIXES.md`](GAME_AND_SYSTEM_FIXES.md).
+   - **Hypseus-Singe (`singe`) thin Sinden borders on 4K TVs:** Uncapped `singe` outputs at `3840×2160` with fixed-pixel `-sinden 7` (`28 px` = `0.73%` width). Add `singe.videomode=max-1920x1080` and `singe.controllers.guns.borderssize=big` (`-sinden 9` = `36 px` / `1.88%` width) without changing other systems.
+   - For the full collected reference covering Hypseus-Singe borders, *The House of the Dead* series (*Remake*, *Scarlet Dawn*, *HOTD 3*, Model 2 `keisho`), *Point Blank X*, *Crisis Zone* (MAME & PS2), *Super Mario Brutality*, Sega CD (Menacer/Justifiers), SNES (hidden games + recoil), Atari 800 (no XG-1), and system-wide `use_guns=1` / `lightgun_map=true` baselines, see [`docs/GAME_AND_SYSTEM_FIXES.md`](GAME_AND_SYSTEM_FIXES.md).
 
 ---
 

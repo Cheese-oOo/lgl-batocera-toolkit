@@ -5,6 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Batocera-v43–v45_Butterfly-0070D1?style=for-the-badge" alt="Batocera v43-v45 Butterfly" />
   <a href="docs/UPGRADE_GUIDE_V43_TO_V45.md"><img src="https://img.shields.io/badge/Upgrade_Guide-v43_to_v45-1E293B?style=for-the-badge&amp;logo=linux&amp;logoColor=white" alt="Upgrade Guide v43 to v45" /></a>
+  <a href="docs/GAME_AND_SYSTEM_FIXES.md"><img src="https://img.shields.io/badge/Game_%26_Border_Fixes-Singe_%C2%B7_Aliens_%C2%B7_HOTD-EF4444?style=for-the-badge" alt="Game and Border Fixes" /></a>
   <img src="https://img.shields.io/badge/Lightgun_Tags-490_Games-16A34A?style=for-the-badge" alt="490 Tagged Lightgun Games" />
   <img src="https://img.shields.io/badge/Playlists-19_Franchises-7C3AED?style=for-the-badge" alt="19 Franchise Playlists" />
   <a href="recoil/README.md"><img src="https://img.shields.io/badge/Sinden_Recoil-144_Presets-F59E0B?style=for-the-badge" alt="Sinden Recoil 144 Presets" /></a>
@@ -12,7 +13,17 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
-An **unofficial** community toolkit of **19 lightgun franchise playlists**, **upgrade-safe EmulationStation gun tags (`gamesdb.xml`)**, **LGL v43 → Batocera v45 (Butterfly) compatibility fixes**, **automatic per-game Sinden Single-Shot / Machine-Gun recoil switching**, a **stock demo cleaner**, and **copy-paste AI agent prompts** for **LGL Batocera** builds (x86_64 PC, mini-PC, or PS5).
+<p align="center">
+  <a href="docs/UPGRADE_GUIDE_V43_TO_V45.md">Upgrade Guide</a> ·
+  <a href="docs/GAME_AND_SYSTEM_FIXES.md">Game &amp; Border Fixes</a> ·
+  <a href="docs/ALIENS_EXTERMINATION_WINE_FIX.md">Aliens Wine Fix</a> ·
+  <a href="#quick-install">Quick Install</a> ·
+  <a href="#included-lightgun-playlists-19">19 Playlists</a> ·
+  <a href="#-per-game-sinden-single-shot--machine-gun-recoil-optional">Sinden Recoil</a> ·
+  <a href="#ai-prompts-prompts">AI Prompts</a>
+</p>
+
+An **unofficial** community toolkit of **19 lightgun franchise playlists**, **upgrade-safe EmulationStation gun tags (`gamesdb.xml`)**, **LGL v43 → Batocera v45 (Butterfly) boot compatibility fixes**, **per-game & 4K Sinden border fixes**, **automatic per-game Sinden Single-Shot / Machine-Gun recoil switching**, a **stock demo cleaner**, and **5 copy-paste AI agent prompts** for **LGL Batocera** builds (x86_64 PC, mini-PC, or PS5).
 
 > [!WARNING]
 > **Unofficial & Disclaimer — YMMV (Use at Your Own Risk!)**
@@ -27,19 +38,57 @@ An **unofficial** community toolkit of **19 lightgun franchise playlists**, **up
 
 ## Choose Your Starting Point
 
-| If You Want To… | Start Here |
-|---|---|
-| 🔄 **Upgrade an LGL v43 build cleanly to Batocera v45 / Butterfly** | [**LGL v43 → v45 Upgrade Guide & Fixes**](docs/UPGRADE_GUIDE_V43_TO_V45.md) |
-| 🧩 **Per-Game & System Fixes (*HOTD*, *Aliens*, *Crisis Zone*, Sega CD, SNES)** | [**Per-Game & System Fixes**](docs/GAME_AND_SYSTEM_FIXES.md) |
-| 👽 **Fix *Aliens: Extermination* Wine crash (`0x00456DF1`) + CRC32 + 1080p** | [**Aliens: Extermination Wine Fix**](docs/ALIENS_EXTERMINATION_WINE_FIX.md) |
-| 🚀 **Install the 19 lightgun playlists & `490` gun tags over Windows SMB / SSH** | [**Quick Install**](#quick-install) |
-| 🎯 **Auto-switch Sinden Single-Shot vs. Machine-Gun recoil per game** | [**Per-Game Sinden Recoil Suite**](recoil/README.md) |
-| 🛠️ **Regenerate playlists for your own custom ROM filenames** | [**Customizing & Demo Cleanup**](#customizing--stock-demo-cleanup) |
-| 🤖 **Point Antigravity / Claude Code / Codex / Cursor at your drive** | [**AI Prompts (`prompts/`)**](#ai-prompts-prompts) |
-| 🎮 **Run Batocera Butterfly v45 + Sinden on PlayStation 5** | [**`Cheese-oOo/ps5-batocera-guide`**](https://github.com/Cheese-oOo/ps5-batocera-guide) |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🔄 <a href="docs/UPGRADE_GUIDE_V43_TO_V45.md">v43 → v45 Butterfly Upgrade</a></h3>
+      Migrate an older LGL v43 image onto Batocera v45 / Butterfly cleanly using RAM boot patches under <code>/userdata/system/</code> (Python <code>3.14+</code>, Wine, Chihiro, Keisho, OpenRaven, 2P Sinden stability) with zero <code>/boot/overlay</code> edits.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🧩 <a href="docs/GAME_AND_SYSTEM_FIXES.md">Game &amp; 4K Border Fixes</a></h3>
+      Per-game and per-system reference covering <strong>Hypseus-Singe thin 4K Sinden borders</strong>, <em>Aliens: Extermination</em>, <em>HOTD</em> 1/3/SD/Remake, <em>Point Blank X</em>, <em>Crisis Zone</em>, Sega CD, SNES, Atari 800, and gun baselines.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🏷️ <a href="resources/gamesdb.xml">490 Gun Tags (<code>gamesdb.xml</code>)</a></h3>
+      Upgrade-safe EmulationStation metadata extension fixing <code>MameNames::isLightgun()</code> across <code>51</code> system IDs (17 custom LGL arcade/PC systems + Sega CD, MSX, GX4000, MAME, console fixes).
+    </td>
+    <td width="50%" valign="top">
+      <h3>📁 <a href="#included-lightgun-playlists-19">19 Franchise Playlists</a></h3>
+      Curated EmulationStation <code>custom-*.cfg</code> collections (<code>480</code> entries / <code>356</code> unique ROMs) spanning arcade, console, FMV, and TeknoParrot/Wine titles — plus a portable generator for custom ROM names.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🎯 <a href="recoil/README.md">Per-Game Sinden Recoil (144)</a></h3>
+      Automatic EmulationStation <code>gameStart</code> / <code>gameStop</code> switcher toggling Single Shot vs. Machine Gun (<code>machinegun-quiet</code>) vs. Off across <code>144</code> verified LGL presets. <em>(Sinden Lightguns only.)</em>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🤖 <a href="#ai-prompts-prompts">5 AI Agent Prompts</a></h3>
+      Ready-to-paste workflows for Antigravity, Claude Code, Codex, or Cursor: playlist builder, <code>gamesdb.xml</code> tagger, per-game recoil classifier, v43→v45 upgrade helper, and full Sinden button optimizer.
+    </td>
+  </tr>
+</table>
 
 > [!NOTE]
-> **Tested & Verified Reference Build:** Batocera `45-dev / Butterfly` with an LGL lightgun library (`490` visible lightgun ROMs tagged across `51` system IDs in `gamesdb.xml`, `19` custom playlists totaling `480` entries across `356` unique ROMs, `144` verified per-game Sinden recoil presets, zero `/boot/overlay` edits, and `es_settings.cfg` + all pre-existing non-lightgun collections left untouched).
+> **Tested & Verified Reference Build:** Batocera `45-dev / Butterfly` with an LGL lightgun library (`490` visible lightgun ROMs tagged across `51` system IDs in `gamesdb.xml`, `19` custom playlists totaling `480` entries across `356` unique ROMs, `144` verified per-game Sinden recoil presets, *Aliens: Extermination* Wine PE/CRC32 + `1080p` fix, Hypseus-Singe 4K border scaling fix, zero `/boot/overlay` edits, and `es_settings.cfg` + pre-existing non-lightgun collections left untouched). Running on a PlayStation 5? See the companion guide [`Cheese-oOo/ps5-batocera-guide`](https://github.com/Cheese-oOo/ps5-batocera-guide).
+
+---
+
+## Latest Spotlight: Game, Border & System Fixes
+
+Full configurations and verification notes live in [**`docs/GAME_AND_SYSTEM_FIXES.md`**](docs/GAME_AND_SYSTEM_FIXES.md) and [**`docs/ALIENS_EXTERMINATION_WINE_FIX.md`**](docs/ALIENS_EXTERMINATION_WINE_FIX.md):
+
+| Title / System | Issue Fixed | Summary of Fix | Guide Link |
+|---|---|---|---|
+| **Hypseus-Singe (`singe`)** | Razor-thin Sinden borders on 4K TVs (`28 px` = `0.73%` width) | Cap `singe.videomode=max-1920x1080` + `singe.controllers.guns.borderssize=big` (`-sinden 9` = `36 px` / `1.88%` width, ~2.6× thicker; global `medium` untouched) | [Singe 4K Border Fix](docs/GAME_AND_SYSTEM_FIXES.md#2-hypseus-singe-singe--thin-sinden-borders-on-4k-tvs) |
+| ***Aliens: Extermination*** (`globalvr`) | 4K `DxvkError`, ~20s HASP page fault (`0x00456DF1`), TeknoParrot *"Unsupported CRC"*, `800×600` corner box | Automated overlay patcher expands `.text` to `0x56000` with `4` GF(2) CRC32 compensation bytes (`0x562a7a18` preserved) + `1920×1080` profile (`wine-9.22-amd64` + `dxvk=1`) | [Wine PE & CRC32 Deep-Dive](docs/ALIENS_EXTERMINATION_WINE_FIX.md) · [`fix_aliens_extermination_wine.py`](tools/fix_aliens_extermination_wine.py) |
+| ***The House of the Dead* Series** | Unity dark *"Play to Start"* stall (*Remake*), scaling (*Scarlet Dawn*), Chihiro `.squashfs`, Model 2 core | `wine-proton-10.0-3-amd64` + Start/Coin `.keys`, `1280×720` `gamescope` + `machinegun-quiet`, `xemu.py` AppImage patch, `keisho` core for `hotd.zip` | [HOTD Series Fixes](docs/GAME_AND_SYSTEM_FIXES.md#3-the-house-of-the-dead-series-arcadepc-segaalls-chihiro-model2) |
+| ***Point Blank X*** (`namcoes3`) | Shared `KEY_5` coin ignores Gun 2; `dxvk` & edge triggers | Shared `KEY_5` `.keys` map + `post_upgrade_check.py --fix` `batocera-wine-guns` patch + `dxvk=0` (`wine-10.20-staging-tkg-lightgun-amd64`) | [Point Blank X Fix](docs/GAME_AND_SYSTEM_FIXES.md#4-point-blank-x-namcoes3) |
+| ***Time Crisis: Crisis Zone*** | MAME Service Mode loop, dead trigger, slow speed; PS2 shield flicker | Clear `:JVS_SYSTEM` DIP, disable `offscreenreload`, set `max-1920x1080` + `autoframeskip 1`; PCSX2 `UserHacks` (`F9` twice resets GS pipeline) | [Crisis Zone Fixes](docs/GAME_AND_SYSTEM_FIXES.md#5-time-crisis-crisis-zone-mame--ps2) |
+| **Sega CD (`segacd`)** | Pointer moves, trigger & buttons completely dead | Remove poisoned `common.rmp`, set Port 2 `controller2_md=516` / `772`, add per-game `Genesis Plus GX` `.rmp` + `.cfg` `mbtn` maps | [Sega CD Fix](docs/GAME_AND_SYSTEM_FIXES.md#7-sega-cd-segacd--unresponsive-guns-port-2-menacer--justifiers) |
+| **SNES & Atari 800** | Hidden real SNES gun games; junk ROMs; wrong SNES recoil; broken `atari800` guns | Unhide 8 real SNES gun games + `mame/area51mx.zip`; fix *Yoshi's Safari*/*Battle Clash*/*Metal Combat* back to single-shot (`gun`); hide `atari800` (use `atari7800`) | [SNES & Atari 800](docs/GAME_AND_SYSTEM_FIXES.md#8-snes-snes--mame-area51mxzip--hidden-games-junk--recoil) |
 
 ---
 
@@ -142,7 +191,10 @@ Useful flags:
 
 ## Included Lightgun Playlists (19)
 
-All paths use Batocera's `./roms/<system>/<file>` format and span MAME, FBNeo, Model 2/3, Naomi, Atomiswave, Chihiro, Lindbergh, Singe, Wii, PS1/PS2, Saturn, Dreamcast, 3DO, NES/SNES/MD/Sega CD, 8-bit computers, ArcadeDuck, OpenRaven, and TeknoParrot/Wine `.wsquashfs` games:
+All paths use Batocera's `./roms/<system>/<file>` format across MAME, FBNeo, Model 2/3, Naomi, Atomiswave, Chihiro, Lindbergh, Singe, Wii, PS1/PS2, Saturn, Dreamcast, 3DO, NES/SNES/MD/Sega CD, 8-bit computers, ArcadeDuck, OpenRaven, and TeknoParrot/Wine `.wsquashfs` games — covering **Time Crisis**, **House of the Dead**, **Virtua Cop**, **Point Blank**, **Lethal Enforcers**, **Big Buck & Hunting**, **American Laser Games**, **Resident Evil**, **Modern HD Arcade**, and themed collections.
+
+<details>
+<summary><strong>Browse all 19 included playlists (480 entries across 356 unique ROMs)</strong></summary>
 
 | Collection File | Playlist Name | Games |
 |---|---|---:|
@@ -166,6 +218,8 @@ All paths use Batocera's `./roms/<system>/<file>` format and span MAME, FBNeo, M
 | [`collections/custom-shooting-galleries.cfg`](collections/custom-shooting-galleries.cfg) | Shooting Galleries & Mini-Games | 72 |
 | [`collections/custom-modern-hd-arcade.cfg`](collections/custom-modern-hd-arcade.cfg) | Modern HD Arcade & PC | 84 |
 
+</details>
+
 ---
 
 ## Why `gamesdb.xml` Matters (and What It Fixes)
@@ -186,7 +240,7 @@ Batocera's EmulationStation ignores `gamelist.xml` `<genre>` tags for gun icons,
 
 | Mode Key | Recoil Behavior | Ideal For |
 |---|---|---|
-| `gun` *(global default)* | True single shot (`100` strength, `TriggerRecoilNormalOrRepeat=0`) | *Time Crisis*, *Point Blank*, *Duck Hunt*, *HOTD 1–3*, *Virtua Cop* |
+| `gun` *(global default)* | True single shot (`100` strength, `TriggerRecoilNormalOrRepeat=0`) | *Time Crisis*, *Point Blank*, *Duck Hunt*, *HOTD 1–3*, *Virtua Cop*, *Yoshi's Safari*, *Battle Clash* |
 | `machinegun-quiet` | Rapid full-auto pulses (`100` first kick / `40` auto, `1ms` start delay) | *Operation Wolf*, *Alien 3*, *Terminator 2*, *Ghost Squad*, *HOTD 4*, *Let's Go Jungle*, *Aliens Armageddon* |
 | `mixed` | Hard single (`100`) on tap, quiet auto (`40`) if held after `25ms` | Hybrid tap/hold shooters |
 | `gun-quiet` / `machinegun` / `off` | Quiet single (`40`) / Max full-auto (`100`) / Disabled (`0`) | Quiet play / Heavy auto / Non-gun titles (*Fruit Ninja FX2*) |
@@ -230,6 +284,7 @@ Copy-paste ready prompts for **Antigravity**, **Claude Code**, **Codex**, or **C
 | [`prompts/CUSTOM_PLAYLISTS_PROMPT.md`](prompts/CUSTOM_PLAYLISTS_PROMPT.md) | Scans your ROMs + `gamelist.xml` across all systems and builds custom franchise/theme `.cfg` playlists with a preview step first. |
 | [`prompts/LIGHTGUN_TAGGING_PROMPT.md`](prompts/LIGHTGUN_TAGGING_PROMPT.md) | Audits untagged lightgun games using Batocera EmulationStation's exact C++ `MameNames::isLightgun()` rules and generates `/userdata/.../resources/gamesdb.xml`. |
 | [`prompts/SINDEN_RECOIL_PROMPT.md`](prompts/SINDEN_RECOIL_PROMPT.md) | Scans your entire ROM set to classify Single Shot vs. Machine Gun vs. Off per-game Sinden recoil overrides *(built for Sinden Lightguns)*. |
+| [`prompts/SINDEN_BUTTON_OPTIMISE_PROMPT.md`](prompts/SINDEN_BUTTON_OPTIMISE_PROMPT.md) | Audits and optimizes Trigger, Pump, Start, Coin, Aux (`BTN_2`), and D-Pad button mappings per game across Wine/DemulShooter, RetroArch, and standalone emulators. |
 | [`prompts/V43_TO_V45_UPGRADE_PROMPT.md`](prompts/V43_TO_V45_UPGRADE_PROMPT.md) | Guides an AI agent through upgrading an LGL v43 build to Batocera v45 / Butterfly using `/userdata` RAM boot patches without `/boot/overlay`. |
 
 ---
@@ -238,15 +293,16 @@ Copy-paste ready prompts for **Antigravity**, **Claude Code**, **Codex**, or **C
 
 | Path | Purpose |
 |---|---|
+| [`assets/`](assets/) | Custom hero banner (`banner.svg`), section banners (`fixes-banner.svg`, `upgrade-banner.svg`, `recoil-banner.svg`), and technical SVG diagrams (`singe-border-comparison.svg`, `aliens-pe-diagram.svg`) |
 | [`collections/`](collections/) | `19` curated EmulationStation `custom-*.cfg` lightgun playlists (`480` entries / `356` unique ROMs) |
 | [`resources/gamesdb.xml`](resources/gamesdb.xml) | Extended EmulationStation metadata database (`490` lightgun tags across `51` system IDs) |
 | [`upgrade-toolkit/`](upgrade-toolkit/) | LGL v43 → v45/Butterfly RAM boot patcher, post-upgrade doctor, safe services & hybrid ES configs |
 | [`docs/UPGRADE_GUIDE_V43_TO_V45.md`](docs/UPGRADE_GUIDE_V43_TO_V45.md) | Step-by-step upgrade runbook and breakdown of all v43 → v45 fixes |
-| [`docs/GAME_AND_SYSTEM_FIXES.md`](docs/GAME_AND_SYSTEM_FIXES.md) | Per-game & per-system fix reference (*HOTD* series, *Aliens*, *Crisis Zone*, *Point Blank X*, Sega CD, SNES, Atari 800) |
+| [`docs/GAME_AND_SYSTEM_FIXES.md`](docs/GAME_AND_SYSTEM_FIXES.md) | Per-game & per-system fix reference (Hypseus-Singe 4K borders, *HOTD* series, *Aliens*, *Crisis Zone*, *Point Blank X*, Sega CD, SNES, Atari 800) |
 | [`docs/ALIENS_EXTERMINATION_WINE_FIX.md`](docs/ALIENS_EXTERMINATION_WINE_FIX.md) | Deep-dive write-up for *Aliens: Extermination* Wine PE truncation, GF(2) CRC32 compensation & 1080p fix |
 | [`recoil/`](recoil/) | Per-game Sinden Single-Shot / Machine-Gun recoil switcher (`144` LGL presets + CLI + installer) |
 | [`tools/`](tools/) | SMB & SSH installers, portable Python playlist generator (`generate_playlists.py`), `fix_aliens_extermination_wine.py`, demo cleaner |
-| [`prompts/`](prompts/) | `4` copy-paste prompts for AI coding agents |
+| [`prompts/`](prompts/) | `5` copy-paste prompts for AI coding agents |
 
 ---
 

@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="350" viewBox="0 0 1200 350" role="img" aria-label="Aliens Extermination Wine PE Section Truncation and GF(2) CRC32 Compensation Diagram">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B18"/>
+      <stop offset="100%" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="hazard" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#EF4444" stroke-opacity="0.32" stroke-width="4"/>
+    </pattern>
+  </defs>
+
+  <rect x="4" y="4" width="1192" height="342" rx="16" fill="url(#bg)" stroke="#1E3A5F" stroke-width="2"/>
+
+  <!-- Header -->
+  <text x="34" y="36" fill="#F8FAFC" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="16" font-weight="800">aliens dehasped.exe — Wine 512B PE Truncation vs. GF(2) CRC32-Preserving Overlay Fix</text>
+  <text x="1166" y="36" text-anchor="end" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">Target IEEE 802.3 CRC32: 0x562a7a18</text>
+  <line x1="34" y1="48" x2="1166" y2="48" stroke="#1E293B" stroke-width="1.2"/>
+
+  <!-- TRACK 1: ORIGINAL EXE UNDER WINE -->
+  <g transform="translate(34, 66)">
+    <rect x="0" y="0" width="340" height="24" rx="12" fill="#450A0A" stroke="#EF4444" stroke-width="1"/>
+    <text x="170" y="16" text-anchor="middle" fill="#FCA5A5" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5">1. ORIGINAL EXE UNDER WINE  (CRASHES ~20s)</text>
+
+    <g transform="translate(0, 34)">
+      <rect x="0" y="0" width="136" height="58" rx="6" fill="#1E293B" stroke="#475569" stroke-width="1.2"/>
+      <text x="68" y="24" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">DOS / PE</text>
+      <text x="68" y="42" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="10.5">0x000..0x1EF</text>
+
+      <rect x="142" y="0" width="186" height="58" rx="6" fill="#451A03" stroke="#F59E0B" stroke-width="1.5"/>
+      <text x="235" y="23" text-anchor="middle" fill="#FDE68A" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">.text Header</text>
+      <text x="235" y="41" text-anchor="middle" fill="#FBBF24" font-family="ui-monospace, Consolas, monospace" font-size="11">Size = 0x55DB6</text>
+
+      <rect x="334" y="0" width="166" height="58" rx="6" fill="#111827" stroke="#334155" stroke-width="1.2"/>
+      <text x="417" y="23" text-anchor="middle" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11">Header Padding</text>
+      <text x="417" y="41" text-anchor="middle" fill="#64748B" font-family="ui-monospace, Consolas, monospace" font-size="10.5">0x2B8: 00 00 00 00</text>
+
+      <rect x="506" y="0" width="286" height="58" rx="6" fill="#0F2942" stroke="#38BDF8" stroke-width="1.2"/>
+      <text x="649" y="23" text-anchor="middle" fill="#BAE6FD" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">.text Mapped (512B cap)</text>
+      <text x="649" y="41" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, Consolas, monospace" font-size="10.5">0x1000..0x56DFF (0x55E00)</text>
+
+      <rect x="798" y="0" width="334" height="58" rx="6" fill="#450A0A" stroke="#EF4444" stroke-width="1.8"/>
+      <rect x="798" y="0" width="334" height="58" rx="6" fill="url(#hazard)"/>
+      <text x="965" y="23" text-anchor="middle" fill="#FEE2E2" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="800">505 BYTES ZEROED BY WINE</text>
+      <text x="965" y="42" text-anchor="middle" fill="#FCA5A5" font-family="ui-monospace, Consolas, monospace" font-size="10.5">0x56E00..0x56FFF → Page Fault @ 0x00456DF1</text>
+    </g>
+  </g>
+
+  <!-- TRACK 2: PATCHED OVERLAY EXE -->
+  <g transform="translate(34, 186)">
+    <rect x="0" y="0" width="430" height="24" rx="12" fill="#064E3B" stroke="#34D399" stroke-width="1"/>
+    <text x="215" y="16" text-anchor="middle" fill="#6EE7B7" font-family="'Segoe UI', sans-serif" font-size="11.5" font-weight="700" letter-spacing="0.5">2. PATCHED OVERLAY EXE  (BOOTS + TEKNOPARROT CRC PASS)</text>
+
+    <g transform="translate(0, 34)">
+      <rect x="0" y="0" width="136" height="58" rx="6" fill="#1E293B" stroke="#475569" stroke-width="1.2"/>
+      <text x="68" y="24" text-anchor="middle" fill="#E2E8F0" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">DOS / PE</text>
+      <text x="68" y="42" text-anchor="middle" fill="#94A3B8" font-family="ui-monospace, Consolas, monospace" font-size="10.5">0x000..0x1EF</text>
+
+      <rect x="142" y="0" width="186" height="58" rx="6" fill="#064E3B" stroke="#34D399" stroke-width="1.6"/>
+      <text x="235" y="23" text-anchor="middle" fill="#D1FAE5" font-family="ui-monospace, Consolas, monospace" font-size="11.5" font-weight="700">.text Header ✓</text>
+      <text x="235" y="41" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">Size = 0x56000</text>
+
+      <rect x="334" y="0" width="166" height="58" rx="6" fill="#083344" stroke="#38BDF8" stroke-width="1.8"/>
+      <text x="417" y="23" text-anchor="middle" fill="#E0F2FE" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="700">GF(2) CRC32 Fix</text>
+      <text x="417" y="41" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, Consolas, monospace" font-size="11" font-weight="800">0x2B8: 35 52 64 62</text>
+
+      <rect x="506" y="0" width="626" height="58" rx="6" fill="#052E16" stroke="#22C55E" stroke-width="1.8"/>
+      <text x="819" y="23" text-anchor="middle" fill="#DCFCE7" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="800">FULL .text + HASP EMULATOR + EEPROM MAPPED (0x56000)</text>
+      <text x="819" y="42" text-anchor="middle" fill="#86EFAC" font-family="ui-monospace, Consolas, monospace" font-size="10.5">0x1000..0x56FFF intact · 0 bytes zeroed · + UserProfiles CustomResolution 1920×1080</text>
+    </g>
+  </g>
+
+  <!-- Bottom CRC32 Proof Strip -->
+  <g transform="translate(34, 294)">
+    <rect x="0" y="0" width="1132" height="36" rx="8" fill="#0B1325" stroke="#1E3A5F" stroke-width="1.2"/>
+    <text x="16" y="22.5" fill="#34D399" font-family="ui-monospace, Consolas, monospace" font-size="12" font-weight="800">CRC32 PROOF:</text>
+    <text x="128" y="22.5" fill="#CBD5E1" font-family="ui-monospace, Consolas, monospace" font-size="11.5">0..0x2BC = <tspan fill="#7DD3FC" font-weight="700">0x1bcaf3b7</tspan>   ·   0..0x400 = <tspan fill="#7DD3FC" font-weight="700">0x1f45b596</tspan>   ·   0..0x1000 = <tspan fill="#7DD3FC" font-weight="700">0x3c710ad9</tspan>   ·   EOF = <tspan fill="#6EE7B7" font-weight="800">0x562a7a18</tspan>  (100% identical)</text>
+  </g>
+</svg>

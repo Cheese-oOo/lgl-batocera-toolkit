@@ -1,6 +1,18 @@
+<p align="center">
+  <img src="../assets/fixes-banner.svg" alt="Per-Game &amp; Per-System Lightgun Fixes" width="100%" />
+</p>
+
+<p align="center">
+  <a href="../README.md">← Toolkit Home</a> ·
+  <a href="UPGRADE_GUIDE_V43_TO_V45.md">Upgrade Guide</a> ·
+  <strong>Game &amp; System Fixes</strong> ·
+  <a href="ALIENS_EXTERMINATION_WINE_FIX.md">Aliens Wine Fix</a> ·
+  <a href="../recoil/README.md">Sinden Recoil</a>
+</p>
+
 # Per-Game & Per-System Lightgun Fixes (LGL Batocera v43–v45)
 
-A collected reference of game-specific and system-wide fixes verified on an **LGL Batocera v45 (Butterfly)** build with dual Sinden Lightguns — covering *Aliens: Extermination*, *The House of the Dead* series, *Point Blank X*, *Time Crisis: Crisis Zone*, *Super Mario Brutality*, Sega CD, SNES, Atari 800, and global `batocera.conf` baselines.
+A collected reference of game-specific and system-wide fixes verified on an **LGL Batocera v45 (Butterfly)** build with dual Sinden Lightguns — covering *Aliens: Extermination*, Hypseus-Singe 4K borders, *The House of the Dead* series, *Point Blank X*, *Time Crisis: Crisis Zone*, *Super Mario Brutality*, Sega CD, SNES, Atari 800, and global `batocera.conf` baselines.
 
 > [!WARNING]
 > **Unofficial & Disclaimer — YMMV (Use at Your Own Risk!)**
@@ -8,6 +20,21 @@ A collected reference of game-specific and system-wide fixes verified on an **LG
 > **This guide is completely unofficial and is NOT affiliated with, endorsed by, or supported by LGL (Light Gun Lunatics), RGS Team, Batocera.linux, TeknoParrot, or Sinden Lightgun in any way.**
 >
 > All fixes below live under `/userdata` (never `/boot/overlay`). Back up `/userdata/system/batocera.conf` and any `gamelist.xml` / `.cfg` files before making changes. No copyrighted ROMs, CHDs, BIOS files, or executables are included here.
+
+## Quick Jump — Symptom to Fix
+
+| System / Title | Issue Fixed | Jump To |
+|---|---|---|
+| **Global VR · *Aliens: Extermination*** | 4K `DxvkError`, ~20s HASP page fault, CRC32 check, `800×600` corner box | [Section 1](#1-aliens-extermination-globalvr--wine-crash-crc32--1080p-viewport) |
+| **Hypseus-Singe (`singe`)** | Razor-thin Sinden borders on 4K TVs (`-sinden 7` at `3840×2160`) | [Section 2](#2-hypseus-singe-singe--thin-sinden-borders-on-4k-tvs) |
+| ***The House of the Dead* 1 / 3 / SD / Remake** | Unity stall, Start/Coin keys, Xbox AppImage, Keisho core routing | [Section 3](#3-the-house-of-the-dead-series-arcadepc-segaalls-chihiro-model2) |
+| ***Point Blank X*** (`namcoes3`) | Shared P1/P2 `KEY_5` coin, `dxvk`, edge trigger detection | [Section 4](#4-point-blank-x-namcoes3) |
+| ***Time Crisis: Crisis Zone*** (`mame` / `ps2`) | Booting into Service Mode, dead trigger, slow speed, PS2 shield flicker | [Section 5](#5-time-crisis-crisis-zone-mame--ps2) |
+| **Other Arcade / Console Overrides** | *Super Mario Brutality*, *Fruit Ninja FX2*, *Aliens Armageddon*, *TC5*, *Silent Scope* | [Section 6](#6-other-verified-wine--arcade--console-per-game-overrides) |
+| **Sega CD (`segacd`)** | Pointer works but buttons/trigger dead (`common.rmp` & Port 2 Menacer/Justifiers) | [Section 7](#7-sega-cd-segacd--unresponsive-guns-port-2-menacer--justifiers) |
+| **SNES & MAME `area51mx.zip`** | Unhiding 8 real lightgun ROMs, junk removal, SNES recoil corrections | [Section 8](#8-snes-snes--mame-area51mxzip--hidden-games-junk--recoil) |
+| **Atari 800 (`atari800`)** | No XG-1 lightgun support in `libretro/atari800` (use `atari7800`) | [Section 9](#9-atari-800-atari800--no-xg-1-lightgun-support) |
+| **RetroArch & Global Gun Baselines** | Explicit `lightgun_map=true`, `use_guns=1`, `Shift+F1` & Sinden menu combo | [Section 10](#10-system-wide-lightgun-baseline--retroarch-menu-shortcuts) |
 
 ---
 
@@ -26,7 +53,33 @@ A collected reference of game-specific and system-wide fixes verified on an **LG
 
 ---
 
-## 2. *The House of the Dead* Series (`arcadepc`, `segaalls`, `chihiro`, `model2`)
+## 2. Hypseus-Singe (`singe`) — Thin Sinden Borders on 4K TVs
+
+<p align="center">
+  <img src="../assets/singe-border-comparison.svg" alt="Hypseus-Singe 4K vs 1080p Sinden Border Comparison" width="100%" />
+</p>
+
+- **Symptom:** Sinden white borders are noticeably thinner in Singe laserdisc/HD gun games (*Drug Wars HD*, *Crime Patrol*, *Mad Dog McCree*, etc.) than in RetroArch, MAME, or Wine systems, causing poor border tracking on 4K displays.
+- **Root cause (verified in Batocera v45 & Hypseus-Singe v3.0.2 source):**
+  1. `singe` has no default `videomode` cap in `batocera.conf`, so on a 4K TV Batocera launches Hypseus-Singe at `3840×2160` (`-x 2880.0 -y 2160`).
+  2. Unlike `gun_borders.py` (which sizes borders as `%` of screen width — `2%` = `38 px` at `1080p` for `medium`), Hypseus-Singe converts `-sinden N` into literal fixed pixels (`s = N << 2` in `src/game/singe.cpp`) and draws `s` unscaled pixels on the full SDL render target (`SDL_GetCurrentRenderOutputSize` in Batocera's `008-sinden-border-display.patch`).
+  3. Batocera's `hypseus_singe.py` maps `medium` → `-sinden 7` (`28 px`) and `big` → `-sinden 9` (`36 px`). At `3840×2160`, `28 px` is just **`0.73%`** of screen width (`1.30%` of height) — nearly **3× thinner** than Batocera's standard `medium` border (`2.00%`).
+- **Fix (`singe`-only in `/userdata/system/batocera.conf`):**
+  ```ini
+  singe.videomode=max-1920x1080
+  singe.controllers.guns.borderssize=big
+  ```
+- **Why this works cleanly:** In Batocera v45 (`batocera_launch/config/config.py`), `singe.*` keys override global `controllers.*` inside the launcher `ChainMap`. Global `controllers.guns.borderssize=medium` and every other system remain untouched, while HD Singe `.m2v` video (`1440×1080`) scales `1:1` cleanly:
+
+| Configuration | Output Mode | Hypseus Flag | Border Width | % of Screen Width |
+|---|---|---|---:|---:|
+| **Default (broken on 4K)** | `3840×2160` | `-sinden 7 w` (`medium`) | `28 px` | **`0.73%`** *(too thin)* |
+| **1080p cap only** | `1920×1080` | `-sinden 7 w` (`medium`) | `28 px` | `1.46%` |
+| **Verified fix (`singe`-only)** | `1920×1080` | `-sinden 9 w` (`big`) | **`36 px`** | **`1.88%`** *(~2.6× thicker, matches standard `2.00%`)* |
+
+---
+
+## 3. *The House of the Dead* Series (`arcadepc`, `segaalls`, `chihiro`, `model2`)
 
 | Game | System | Issue | Fix |
 |---|---|---|---|
@@ -54,10 +107,10 @@ model2["hotd.zip"].core=keisho
 
 ---
 
-## 3. *Point Blank X* (`namcoes3`)
+## 4. *Point Blank X* (`namcoes3`)
 
 - **Issues:** Shared `COIN=53` (`KEY_5`) ignores Gun 2's default `KEY_6`; `dxvk` issues; older `batocera-wine-guns` sorted `/dev/input/event*` lexicographically and suppressed edge triggers.
-- **Fix:** Copy [`upgrade-toolkit/keys/Point Blank X (demul).wsquashfs.keys`](../upgrade-toolkit/keys/Point%20Blank%20X%20(demul).wsquashfs.keys) to `/userdata/roms/namcoes3/`, run `post_upgrade_check.py --fix` to patch `batocera-wine-guns`, and set:
+- **Fix:** Copy [`upgrade-toolkit/keys/Point Blank X (demul).wsquashfs.keys`](../upgrade-toolkit/keys/Point%20Blank%20X%20%28demul%29.wsquashfs.keys) to `/userdata/roms/namcoes3/`, run `post_upgrade_check.py --fix` to patch `batocera-wine-guns`, and set:
   ```ini
   namcoes3["Point Blank X (demul).wsquashfs"].dxvk=0
   namcoes3["Point Blank X (demul).wsquashfs"].videomode=max-1920x1080
@@ -66,7 +119,7 @@ model2["hotd.zip"].core=keisho
 
 ---
 
-## 4. *Time Crisis: Crisis Zone* (`mame` & `ps2`)
+## 5. *Time Crisis: Crisis Zone* (`mame` & `ps2`)
 
 ### MAME (`crszone.zip`)
 1. **Boots straight into Service Mode:** Remove the `:JVS_SYSTEM` DIP override (`mask="128"`, `value="128"`) from `/userdata/saves/mame/mame/cfg/crszone.cfg` (back it up first).
@@ -101,7 +154,7 @@ model2["hotd.zip"].core=keisho
 
 ---
 
-## 5. Other Verified Wine / Arcade / Console Per-Game Overrides
+## 6. Other Verified Wine / Arcade / Console Per-Game Overrides
 
 | Game | System | Key `batocera.conf` Overrides |
 |---|---|---|
@@ -119,7 +172,7 @@ model2["hotd.zip"].core=keisho
 
 ---
 
-## 6. Sega CD (`segacd`) — Unresponsive Guns (Port 2 Menacer / Justifiers)
+## 7. Sega CD (`segacd`) — Unresponsive Guns (Port 2 Menacer / Justifiers)
 
 - **Cause:** A poisoned `/userdata/system/configs/retroarch/config/remaps/common/common.rmp` forcing `input_libretro_device_p2 = "1"` (gamepad) overrides `batocera.conf`, leaving Port 2 without a lightgun and leaving `input_player1_mouse_index` / `gun_*_mbtn` blank.
 - **Fix 1 — `batocera.conf`** (`RETRO_DEVICE_MENACER = 516`, `RETRO_DEVICE_JUSTIFIERS = 772` on Port 2):
@@ -141,52 +194,58 @@ model2["hotd.zip"].core=keisho
     ```
     *(Use `"772"` instead of `"516"` for **Lethal Enforcers**, **Lethal Enforcers II**, and **Snatcher**.)*
   - **Override** (`/userdata/system/configs/retroarch/config/Genesis Plus GX/<Game>.cfg`, adjust `mouse_index` to match your `udev` gun indices from `es_launch_stderr.log`):
-    ```ini
-    input_player1_mouse_index = "2"
-    input_player1_a_mbtn = "1"
-    input_player1_b_mbtn = "2"
-    input_player1_start_mbtn = "3"
-    input_player1_select_mbtn = "4"
-    input_player1_y_mbtn = "5"
-    input_player1_up_mbtn = "8"
-    input_player1_down_mbtn = "9"
-    input_player1_left_mbtn = "10"
-    input_player1_right_mbtn = "11"
-    input_player1_gun_trigger_mbtn = "1"
-    input_player1_gun_offscreen_shot_mbtn = "2"
-    input_player1_gun_start_mbtn = "3"
-    input_player1_gun_select_mbtn = "4"
-    input_player1_gun_aux_a_mbtn = "5"
-    input_player1_gun_aux_b_mbtn = "6"
-    input_player1_gun_aux_c_mbtn = "7"
-    input_player2_mouse_index = "2"
-    input_player2_a_mbtn = "1"
-    input_player2_b_mbtn = "2"
-    input_player2_start_mbtn = "3"
-    input_player2_select_mbtn = "4"
-    input_player2_y_mbtn = "5"
-    input_player2_up_mbtn = "8"
-    input_player2_down_mbtn = "9"
-    input_player2_left_mbtn = "10"
-    input_player2_right_mbtn = "11"
-    input_player2_gun_trigger_mbtn = "1"
-    input_player2_gun_offscreen_shot_mbtn = "2"
-    input_player2_gun_start_mbtn = "3"
-    input_player2_gun_select_mbtn = "4"
-    input_player2_gun_aux_a_mbtn = "5"
-    input_player2_gun_aux_b_mbtn = "6"
-    input_player2_gun_aux_c_mbtn = "7"
-    input_player3_mouse_index = "3"
-    input_player3_gun_trigger_mbtn = "1"
-    input_player3_gun_offscreen_shot_mbtn = "2"
-    input_player3_gun_start_mbtn = "3"
-    input_player3_gun_select_mbtn = "4"
-    input_player3_gun_aux_a_mbtn = "5"
-    ```
+
+<details>
+<summary><strong>View full per-game Sega CD RetroArch override (<code>Genesis Plus GX/&lt;Game&gt;.cfg</code>)</strong></summary>
+
+```ini
+input_player1_mouse_index = "2"
+input_player1_a_mbtn = "1"
+input_player1_b_mbtn = "2"
+input_player1_start_mbtn = "3"
+input_player1_select_mbtn = "4"
+input_player1_y_mbtn = "5"
+input_player1_up_mbtn = "8"
+input_player1_down_mbtn = "9"
+input_player1_left_mbtn = "10"
+input_player1_right_mbtn = "11"
+input_player1_gun_trigger_mbtn = "1"
+input_player1_gun_offscreen_shot_mbtn = "2"
+input_player1_gun_start_mbtn = "3"
+input_player1_gun_select_mbtn = "4"
+input_player1_gun_aux_a_mbtn = "5"
+input_player1_gun_aux_b_mbtn = "6"
+input_player1_gun_aux_c_mbtn = "7"
+input_player2_mouse_index = "2"
+input_player2_a_mbtn = "1"
+input_player2_b_mbtn = "2"
+input_player2_start_mbtn = "3"
+input_player2_select_mbtn = "4"
+input_player2_y_mbtn = "5"
+input_player2_up_mbtn = "8"
+input_player2_down_mbtn = "9"
+input_player2_left_mbtn = "10"
+input_player2_right_mbtn = "11"
+input_player2_gun_trigger_mbtn = "1"
+input_player2_gun_offscreen_shot_mbtn = "2"
+input_player2_gun_start_mbtn = "3"
+input_player2_gun_select_mbtn = "4"
+input_player2_gun_aux_a_mbtn = "5"
+input_player2_gun_aux_b_mbtn = "6"
+input_player2_gun_aux_c_mbtn = "7"
+input_player3_mouse_index = "3"
+input_player3_gun_trigger_mbtn = "1"
+input_player3_gun_offscreen_shot_mbtn = "2"
+input_player3_gun_start_mbtn = "3"
+input_player3_gun_select_mbtn = "4"
+input_player3_gun_aux_a_mbtn = "5"
+```
+
+</details>
 
 ---
 
-## 7. SNES (`snes`) & MAME (`area51mx.zip`) — Hidden Games, Junk & Recoil
+## 8. SNES (`snes`) & MAME (`area51mx.zip`) — Hidden Games, Junk & Recoil
 
 - **Hidden real lightgun games:** Some LGL `gamelist.xml` files ship with `<hidden>true</hidden>` on **8 real SNES lightgun titles** (*Super Scope 6*, *Tin Star*, *Operation Thunderbolt*, *T2 - The Arcade Game*, *Metal Combat - Falcon's Revenge*, *Bazooka Blitzkrieg*, *Lethal Enforcers*, *M.A.C.S. Basic Rifle Marksmanship*) and on **`mame/area51mx.zip`** (*Area 51 / Maximum Force Duo*). Removing `<hidden>true</hidden>` restores them cleanly (and these entries are now included in [`collections/`](../collections/)).
 - **Non-lightgun SNES junk:** Remove `Lemmings 2 - The Tribes (USA).7z`, `Lamborghini American Challenge (USA).7z`, and `Hunt for Red October, The (USA).zip` (removed from `custom-movies-and-tv.cfg` as well).
@@ -194,14 +253,14 @@ model2["hotd.zip"].core=keisho
 
 ---
 
-## 8. Atari 800 (`atari800`) — No XG-1 Lightgun Support
+## 9. Atari 800 (`atari800`) — No XG-1 Lightgun Support
 
 - **Cause:** Batocera only ships `libretro/atari800` for `atari800`, and that core does **not** implement Atari XG-1 lightgun emulation or crosshairs (Batocera's Light Gun wiki marks `atari800` unsupported).
 - **Fix:** Hide the 4 `atari800` entries in `/userdata/roms/atari800/gamelist.xml` (`<hidden>true</hidden>` — keeps ROMs on disk) and remove `atari800` from `custom-shooting-galleries.cfg`. Play the working **`atari7800`** versions of *Barnyard Blaster* and *Crossbow* instead.
 
 ---
 
-## 9. System-Wide Lightgun Baseline & RetroArch Menu Shortcuts
+## 10. System-Wide Lightgun Baseline & RetroArch Menu Shortcuts
 
 - **Explicit `lightgun_map=true` (RetroArch systems):**
   ```ini

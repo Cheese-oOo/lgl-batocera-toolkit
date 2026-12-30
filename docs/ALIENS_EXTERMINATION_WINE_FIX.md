@@ -1,3 +1,11 @@
+<p align="center">
+  <a href="../README.md">← Toolkit Home</a> ·
+  <a href="UPGRADE_GUIDE_V43_TO_V45.md">Upgrade Guide</a> ·
+  <a href="GAME_AND_SYSTEM_FIXES.md">Game &amp; System Fixes</a> ·
+  <strong>Aliens Wine Fix</strong> ·
+  <a href="../recoil/README.md">Sinden Recoil</a>
+</p>
+
 # Aliens: Extermination (`globalvr`) — Wine PE Truncation, CRC32 & 1080p Fix
 
 > [!WARNING]
@@ -27,6 +35,10 @@ Running the LGL `Aliens Extermination (demul).wsquashfs` build under Wine on Bat
 ---
 
 ## Root Cause (All 3 Bugs)
+
+<p align="center">
+  <img src="../assets/aliens-pe-diagram.svg" alt="Aliens: Extermination Wine PE Truncation and GF(2) CRC32 Fix Diagram" width="100%" />
+</p>
 
 ### 1. Wine 512-byte vs. Windows 4 KB PE `.text` rounding
 Inside `drive_c/game/Aliens Extermination/DATA/aliens dehasped.exe` (`89,698,304` bytes, `MD5 9ed286aafe474a16c07f7d62b5c06ecb`, `CRC32 0x562a7a18`):

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200" role="img" aria-label="Per-Game and Per-System Lightgun Fixes Banner">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B18"/>
+      <stop offset="55%" stop-color="#111C38"/>
+      <stop offset="100%" stop-color="#0A1022"/>
+    </linearGradient>
+    <linearGradient id="stripe" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="50%" stop-color="#34D399"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="88%" cy="50%" r="34%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.20"/>
+      <stop offset="60%" stop-color="#38BDF8" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#070B18" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="clip">
+      <rect x="6" y="6" width="1188" height="188" rx="16"/>
+    </clipPath>
+  </defs>
+
+  <rect x="6" y="6" width="1188" height="188" rx="16" fill="url(#bg)" stroke="#1E3A5F" stroke-width="2"/>
+  <g clip-path="url(#clip)">
+    <rect x="6" y="6" width="1188" height="188" fill="url(#glow)"/>
+    <rect x="6" y="6" width="7" height="188" fill="url(#stripe)"/>
+
+    <g transform="translate(1055, 100)">
+      <rect x="-78" y="-52" width="156" height="104" rx="10" fill="#0B1224" stroke="#F8FAFC" stroke-opacity="0.72" stroke-width="3.5"/>
+      <line x1="-60" y1="0" x2="60" y2="0" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line x1="0" y1="-38" x2="0" y2="38" stroke="#38BDF8" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <circle cx="0" cy="0" r="28" fill="none" stroke="#34D399" stroke-width="2.4"/>
+      <path d="M -12 1 L -3 10 L 14 -9" fill="none" stroke="#6EE7B7" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+
+  <rect x="48" y="28" width="386" height="28" rx="14" fill="#064E3B" fill-opacity="0.85" stroke="#34D399" stroke-width="1.2"/>
+  <text x="241" y="46.5" text-anchor="middle" fill="#A7F3D0" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.0">VERIFIED FIX REFERENCE  ·  LGL BATOCERA v43–v45</text>
+
+  <text x="48" y="106" fill="#F8FAFC" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="800" letter-spacing="-0.5">Per-Game &amp; Per-System Lightgun Fixes</text>
+  <text x="48" y="148" fill="#CBD5E1" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif" font-size="15.5" font-weight="500">Singe 4K Borders · Aliens: Extermination · HOTD · Point Blank X · Crisis Zone · Sega CD · SNES</text>
+</svg>

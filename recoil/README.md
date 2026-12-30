@@ -1,3 +1,15 @@
+<p align="center">
+  <img src="../assets/recoil-banner.svg" alt="Per-Game Sinden Recoil Switcher" width="100%" />
+</p>
+
+<p align="center">
+  <a href="../README.md">← Toolkit Home</a> ·
+  <a href="../docs/UPGRADE_GUIDE_V43_TO_V45.md">Upgrade Guide</a> ·
+  <a href="../docs/GAME_AND_SYSTEM_FIXES.md">Game &amp; System Fixes</a> ·
+  <a href="../docs/ALIENS_EXTERMINATION_WINE_FIX.md">Aliens Wine Fix</a> ·
+  <strong>Sinden Recoil</strong>
+</p>
+
 # Per-Game Sinden Recoil Switcher (Single Shot vs. Machine Gun vs. Off)
 
 Stock Batocera only gives you **one global recoil setting** (`controllers.guns.recoil`) for your whole system. Switching between a single-shot game (*Time Crisis*, *Point Blank*, *Duck Hunt*, *House of the Dead 1–3*) and a full-auto machine-gun game (*Operation Wolf*, *Alien 3*, *Terminator 2*, *Ghost Squad*, *House of the Dead 4*, *Let's Go Jungle*, *Aliens Armageddon*) normally means holding D-Pad Up on every gun for 3–5 seconds every time you launch a game.
