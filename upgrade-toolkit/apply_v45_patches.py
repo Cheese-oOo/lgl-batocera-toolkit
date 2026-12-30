@@ -114,16 +114,19 @@ def ensure_wine_guns_helper(root: Path, check: bool) -> PatchResult:
         return PatchResult('batocera-wine-guns', 'SKIPPED', 'only installed when running live on root=/')
     src = Path('/userdata/system/rgs/fix/batocera-wine-guns')
     dst = Path('/usr/bin/batocera-wine-guns')
-    if dst.exists():
-        return PatchResult('batocera-wine-guns', 'ALREADY_PATCHED', 'already present at /usr/bin/batocera-wine-guns', str(dst))
     if not src.is_file():
+        if dst.exists():
+            return PatchResult('batocera-wine-guns', 'ALREADY_PATCHED', 'already present at /usr/bin/batocera-wine-guns', str(dst))
         return PatchResult('batocera-wine-guns', 'SKIPPED', 'source /userdata/system/rgs/fix/batocera-wine-guns missing', str(dst))
+    if dst.exists() and dst.read_bytes() == src.read_bytes():
+        return PatchResult('batocera-wine-guns', 'ALREADY_PATCHED', 'already up to date at /usr/bin/batocera-wine-guns', str(dst))
     if check:
-        return PatchResult('batocera-wine-guns', 'WOULD_PATCH', 'would install /usr/bin/batocera-wine-guns', str(dst))
+        action = 'update' if dst.exists() else 'install'
+        return PatchResult('batocera-wine-guns', 'WOULD_PATCH', f'would {action} /usr/bin/batocera-wine-guns', str(dst))
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
     os.chmod(dst, 0o755)
-    return PatchResult('batocera-wine-guns', 'PATCHED', 'installed /usr/bin/batocera-wine-guns', str(dst))
+    return PatchResult('batocera-wine-guns', 'PATCHED', 'synced /usr/bin/batocera-wine-guns from /userdata/system/rgs/fix', str(dst))
 
 
 _WINE_HELPERS = f"""{MARKER}

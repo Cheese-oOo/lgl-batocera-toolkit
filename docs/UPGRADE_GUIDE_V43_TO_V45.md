@@ -105,14 +105,46 @@ Then reboot cleanly (`reboot`) and enable the custom collections you want under 
 
 ---
 
+## Sinden 2-Player, HOTD Remake & Theme Fixes (v45+)
+
+Several LGL v43/v45 bugs affect **2-player Sinden reliability**, ***The House of the Dead: Remake***, and **custom EmulationStation themes**. Items 1–3 and 5 are audited (and auto-repaired with `--fix`) by [`post_upgrade_check.py`](../upgrade-toolkit/post_upgrade_check.py); per-game `.keys` templates live in [`upgrade-toolkit/keys/`](../upgrade-toolkit/keys/).
+
+1. **Player 2 Sinden dead in RetroArch (`lr-mame` *Point Blank 1*, PSX, FBNeo, etc.):**
+   - **Cause:** Some LGL builds ship `/userdata/system/configs/retroarch/config/remaps/common/common.rmp` with `input_libretro_device_p1 = "0"` and `input_libretro_device_p2 = "0"` (`RETRO_DEVICE_NONE`), which wipes out gun/mouse inputs on every RetroArch core without a core-specific `.rmp` override.
+   - **Fix:** `post_upgrade_check.py --fix` backs up and removes the poisoned `common.rmp`.
+
+2. **Sinden buttons stop responding intermittently after exiting Wine/arcade games (cursor still tracks):**
+   - **Cause:** LGL's `/userdata/system/sinden/border.py` calls `subprocess.Popen('/usr/bin/virtual-sindenlightgun-remap', shell=True)` inside `for gun in guns:` on `gameStop` — spawning two overlapping remaps in parallel on 2-gun setups and racing `evsieve` / `LightgunMono`.
+   - **Fix:** `post_upgrade_check.py --fix` replaces it with a single synchronous `subprocess.run(['/usr/bin/virtual-sindenlightgun-remap'], check=False)` + `break`.
+
+3. ***Point Blank X* (`namcoes3`) P2 coin & trigger reliability:**
+   - **Cause:** `PointBlankX_BepInEx_DemulShooter_Plugin.ini` listens on a single shared `COIN=53` (`KEY_5`), whereas `_LGL_PLAYER_MAPPING` defaults Gun 2 `BTN_1` to `KEY_6`. Additionally, older `batocera-wine-guns` copies sort `/dev/input/event*` lexicographically (`event10` before `event2`) and suppress triggers near screen edges even on games that lack a DemulShooter reload field (`pbx`, `rha`, `mib`, `pvz`).
+   - **Fix:** Copy [`upgrade-toolkit/keys/Point Blank X (demul).wsquashfs.keys`](../upgrade-toolkit/keys/Point%20Blank%20X%20(demul).wsquashfs.keys) into `/userdata/roms/namcoes3/` (maps Gun 2 Rear-Right `1` → `KEY_5`), and run `post_upgrade_check.py --fix` to patch `batocera-wine-guns`. Boot sync in `apply_v45_patches.py` automatically propagates updates from `/userdata/system/rgs/fix/batocera-wine-guns` to `/usr/bin/batocera-wine-guns`.
+
+4. ***The House of the Dead: Remake* (`arcadepc`) dark *"Play to Start"* freeze + Sinden Start/Coin mapping:**
+   - **Cause:** Running `The House of the Dead Remake.wsquashfs` under `wine-9.22-amd64` with v45 `ntsync` and AMD RADV stalls Unity 2020.3's Media Foundation `MainMenuMovieController` on a near-black *"Play to Start"* attract screen, and the Arcade Mod expects `KEY_1` / `KEY_2` to start P1 / P2.
+   - **Fix:** Switch the game's Wine runner in `/userdata/system/batocera.conf` and copy [`upgrade-toolkit/keys/The House of the Dead Remake.wsquashfs.keys`](../upgrade-toolkit/keys/The%20House%20of%20the%20Dead%20Remake.wsquashfs.keys) into `/userdata/roms/arcadepc/`:
+     ```ini
+     arcadepc["The House of the Dead Remake.wsquashfs"].wine-runner=wine-proton-10.0-3-amd64
+     ```
+
+5. **Custom `/userdata/themes/es-theme-carbon` ignored by EmulationStation:**
+   - **Cause:** Batocera's `ThemeData::getThemeSets()` scans `/userdata/themes` *first* and `/usr/share/emulationstation/themes` *second* using `sets[name] = set`, so built-in `es-theme-carbon` silently overwrites a custom folder with the same name.
+   - **Fix:** Rename your custom copy (for example `/userdata/themes/es-theme-carbon-lgl`) and select it under **Main Menu → User Interface Settings → Theme Set**.
+
+6. **Optional Sega Model 2 cleanup (if using native v45 Keisho `.zip` ROMs):**
+   - If you run Batocera v45's native **Keisho** core with `bel.zip`, `gunblade.zip`, `hotd.zip`, `vcop2.zip`, you can optionally delete the 4 legacy Wine `.wsquashfs` duplicates (`Behind Enemy Lines`, `Gunblade NY`, `The House of The Dead`, `Virtua Cop 2`) and prune their playlist/config entries to avoid duplicate wheel entries. This repo keeps both formats in playlists/recoil presets for stock LGL v43 compatibility.
+
+---
+
 ## Optional Quick Tweaks (If Needed on Your LGL Build)
 
 - **NES Duck Hunt keeps launching with an HD pack instead of the original NES sprites:**
   - Switch Duck Hunt to `fceumm` in `batocera.conf`: `nes["Duck Hunt (World).zip"].core=fceumm` (or rename `/userdata/bios/HdPacks` → `/userdata/bios/HdPacks.disabled` if Mesen HD packs interfere).
 - **ArcadeDuck (`namco10`, `namco12`, `konamigq`, `konamigv`, `konami573`, `zn1`) & OpenRaven (`Halo: Fireteam Raven.game`):**
   - Check `post_upgrade_check.py` output to verify your `es_systems_*.cfg` and `batocera.conf` emulator/core overrides match Batocera v45's installed cores (`arcadeduck`, `openraven`, `keisho`, `xemu-chihiro`).
-- **Wine `.wsquashfs` games missing `batocera-wine-guns`:**
-  - Keep `/userdata/system/rgs/fix/batocera-wine-guns` intact from your LGL build; both [`services/rgs_config`](../upgrade-toolkit/services/rgs_config) and [`apply_v45_patches.py`](../upgrade-toolkit/apply_v45_patches.py) copy it into `/usr/bin/batocera-wine-guns` at boot automatically.
+- **Wine `.wsquashfs` games missing or running stale `batocera-wine-guns`:**
+  - Keep `/userdata/system/rgs/fix/batocera-wine-guns` intact from your LGL build; both [`services/rgs_config`](../upgrade-toolkit/services/rgs_config) and [`apply_v45_patches.py`](../upgrade-toolkit/apply_v45_patches.py) sync it to `/usr/bin/batocera-wine-guns` at boot whenever the file changes.
 
 ---
 

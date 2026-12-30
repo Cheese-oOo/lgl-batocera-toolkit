@@ -1,0 +1,40 @@
+{
+    "actions_player1": [
+        {
+            "trigger": ["hotkey", "start"],
+            "type": "exec",
+            "target": ["/usr/bin/batocera-wine windows stop"]
+        }
+    ],
+    "actions_player2": [
+        {
+            "trigger": ["hotkey", "start"],
+            "type": "exec",
+            "target": ["/usr/bin/batocera-wine windows stop"]
+        }
+    ],
+    "actions_gun1": [
+        {
+            "trigger": ["left", "right", "middle"],
+            "type": "exec",
+            "hold": 2.0,
+            "target": "batocera-wine windows stop",
+            "description": "Exit emulator"
+        }
+    ],
+    "actions_gun2": [
+        {
+            "trigger": "1",
+            "type": "key",
+            "target": "KEY_5",
+            "description": "P2 Coin (shared COIN=KEY_5 in Point Blank X)"
+        },
+        {
+            "trigger": ["left", "right", "middle"],
+            "type": "exec",
+            "hold": 2.0,
+            "target": "batocera-wine windows stop",
+            "description": "Exit emulator"
+        }
+    ]
+}

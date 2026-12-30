@@ -1,0 +1,18 @@
+{
+    "actions_player1": [
+        { "trigger": ["hotkey","start"], "type": "key", "target": ["KEY_LEFTALT","KEY_F4"] },
+        { "trigger": "start",  "type": "key", "target": "KEY_1" },
+        { "trigger": "select", "type": "key", "target": "KEY_5" }
+    ],
+    "actions_gun1": [
+        { "trigger": "middle", "type": "key", "target": "KEY_1" },
+        { "trigger": "right",  "type": "key", "target": "KEY_1" },
+        { "trigger": "3",      "type": "key", "target": "KEY_1" },
+        { "trigger": "4",      "type": "key", "target": "KEY_5" },
+        { "trigger": ["left","right","middle"], "type": "exec", "hold": 2.0, "target": "batocera-wine windows stop", "description": "Exit emulator" }
+    ],
+    "actions_gun2": [
+        { "trigger": "middle", "type": "key", "target": "KEY_2" },
+        { "trigger": "right",  "type": "key", "target": "KEY_2" }
+    ]
+}

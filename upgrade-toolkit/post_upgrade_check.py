@@ -686,6 +686,113 @@ def check_recoil_runtime(
             report.add('WARN', 'sinden_live', '/var/run/sinden not present (no Sinden gun plugged in right now)')
 
 
+def check_sinden_two_player_and_theme(share_dir: Path, report: DoctorReport) -> None:
+    """Audit and optionally repair 2-player Sinden bugs and shadowed custom Carbon theme folders."""
+    # 1. Poisoned RetroArch global common.rmp disabling P1/P2 gun device types
+    common_rmp = share_dir / 'system/configs/retroarch/config/remaps/common/common.rmp'
+    if common_rmp.is_file():
+        rmp_text = common_rmp.read_text(encoding='utf-8', errors='replace')
+        if re.search(r'^\s*input_libretro_device_p[12]\s*=\s*"?0"?\s*$', rmp_text, re.MULTILINE):
+            if report.fix:
+                bak = report.backup_file(common_rmp, 'common.rmp.disabled')
+                common_rmp.unlink()
+                report.add(
+                    'OK',
+                    'retroarch_common_rmp',
+                    f'Removed poisoned {common_rmp} (backed up to {bak}; fixed dead P2 lightgun in lr-mame/RetroArch)',
+                )
+            else:
+                report.add(
+                    'FAIL',
+                    'retroarch_common_rmp',
+                    f'{common_rmp} sets RETRO_DEVICE_NONE (0), disabling P2 Sinden in lr-mame/RetroArch (run --fix to back up & remove)',
+                )
+        else:
+            report.add('OK', 'retroarch_common_rmp', f'{common_rmp} does not disable lightgun device types')
+    else:
+        report.add('OK', 'retroarch_common_rmp', 'No poisoned common.rmp disabling RetroArch lightgun ports')
+
+    # 2. Dual-gun gameStop remap race in system/sinden/border.py
+    border_py = share_dir / 'system/sinden/border.py'
+    if not border_py.is_file():
+        report.add('OK', 'sinden_border', 'No custom system/sinden/border.py override present')
+    else:
+        border_text = border_py.read_text(encoding='utf-8', errors='replace')
+        racy_re = re.compile(
+            r"""^([ \t]*)subprocess\.Popen\(\s*['"]/usr/bin/virtual-sindenlightgun-remap['"]\s*,\s*shell\s*=\s*True\s*\)[ \t]*$""",
+            re.MULTILINE,
+        )
+        if racy_re.search(border_text) and "subprocess.run(['/usr/bin/virtual-sindenlightgun-remap']" not in border_text:
+            if report.fix:
+                bak = report.backup_file(border_py, 'border.py.pre_fix.bak')
+                new_text = racy_re.sub(
+                    lambda m: (
+                        f"{m.group(1)}# Run remap once (synchronously) instead of once per gun in parallel, which races on 2-gun setups\n"
+                        f"{m.group(1)}subprocess.run(['/usr/bin/virtual-sindenlightgun-remap'], check=False)\n"
+                        f"{m.group(1)}break"
+                    ),
+                    border_text,
+                )
+                _write_lf(border_py, new_text.encode('utf-8'), mode=0o755)
+                report.add('OK', 'sinden_border', f'Patched dual-gun gameStop remap race in {border_py} (backup: {bak})')
+            else:
+                report.add(
+                    'FAIL',
+                    'sinden_border',
+                    f'{border_py} spawns parallel Popen remaps per gun on gameStop (run --fix to patch synchronous single remap)',
+                )
+        else:
+            report.add('OK', 'sinden_border', f'{border_py} uses safe gameStop remap handling')
+
+    # 3. Numeric event* sorting and reload-aware offscreen guard in batocera-wine-guns
+    wine_guns = share_dir / 'system/rgs/fix/batocera-wine-guns'
+    if not wine_guns.is_file():
+        report.add('OK', 'wine_guns', 'system/rgs/fix/batocera-wine-guns not present')
+    else:
+        wg_text = wine_guns.read_text(encoding='utf-8', errors='replace')
+        old_guns = 'return sorted(guns)[:4]'
+        old_mice = 'return sorted(mice)'
+        old_off = '    offscreen_shot = [s.is_offscreen() and bool(s.trigger) for s in states]'
+        needs_off = old_off in wg_text and 'has_reload =' not in wg_text
+        if old_guns in wg_text or old_mice in wg_text or needs_off:
+            if report.fix:
+                bak = report.backup_file(wine_guns, 'batocera-wine-guns.pre_fix.bak')
+                new_wg = wg_text.replace(
+                    old_guns,
+                    "return sorted(guns, key=lambda p: int(p.rsplit('event', 1)[-1]) if 'event' in p and p.rsplit('event', 1)[-1].isdigit() else 9999)[:4]",
+                ).replace(
+                    old_mice,
+                    "return sorted(mice, key=lambda p: int(p.rsplit('event', 1)[-1]) if 'event' in p and p.rsplit('event', 1)[-1].isdigit() else 9999)",
+                )
+                if needs_off:
+                    new_wg = new_wg.replace(
+                        old_off,
+                        "    has_reload = game in ('wws', 'tra', 'owr', 'mia', 'nha2', 'marss', 'demul')\n"
+                        '    offscreen_shot = [has_reload and s.is_offscreen() and bool(s.trigger) for s in states]',
+                    )
+                _write_lf(wine_guns, new_wg.encode('utf-8'), mode=0o755)
+                report.add('OK', 'wine_guns', f'Patched event sort / offscreen reload guard in {wine_guns} (backup: {bak})')
+            else:
+                report.add(
+                    'FAIL',
+                    'wine_guns',
+                    f'{wine_guns} has lexicographical event* sort or unconditional offscreen suppression (run --fix to patch)',
+                )
+        else:
+            report.add('OK', 'wine_guns', f'{wine_guns} has numeric event* sorting & reload-aware offscreen guard')
+
+    # 4. Shadowed custom /userdata/themes/es-theme-carbon directory
+    shadow_carbon = share_dir / 'themes/es-theme-carbon'
+    if shadow_carbon.is_dir():
+        report.add(
+            'WARN',
+            'theme_shadow',
+            f'{shadow_carbon} is shadowed by /usr/share/emulationstation/themes/es-theme-carbon (ThemeData::getThemeSets scans /usr/share last); rename folder (e.g. es-theme-carbon-lgl)',
+        )
+    else:
+        report.add('OK', 'theme_shadow', 'No shadowed themes/es-theme-carbon directory')
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Post-upgrade health doctor for Batocera v45+')
     parser.add_argument('--root', default='/', help='Target OS root filesystem (default: /)')
@@ -749,6 +856,7 @@ def main(argv: list[str] | None = None) -> int:
         scan_new=args.scan_new,
     )
     check_recoil_runtime(root_dir, share_dir, script_dir, report, is_batocera_root=is_batocera_root)
+    check_sinden_two_player_and_theme(share_dir, report)
 
     print()
     print(f'Summary: {report.ok} OK, {report.warn} WARN, {report.fail} FAIL')
