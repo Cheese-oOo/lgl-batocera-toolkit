@@ -135,6 +135,10 @@ Several LGL v43/v45 bugs affect **2-player Sinden reliability**, ***The House of
 6. **Optional Sega Model 2 cleanup (if using native v45 Keisho `.zip` ROMs):**
    - If you run Batocera v45's native **Keisho** core with `bel.zip`, `gunblade.zip`, `hotd.zip`, `vcop2.zip`, you can optionally delete the 4 legacy Wine `.wsquashfs` duplicates (`Behind Enemy Lines`, `Gunblade NY`, `The House of The Dead`, `Virtua Cop 2`) and prune their playlist/config entries to avoid duplicate wheel entries. This repo keeps both formats in playlists/recoil presets for stock LGL v43 compatibility.
 
+7. ***Aliens: Extermination* (`globalvr`) & Additional Per-Game / Per-System Fixes:**
+   - *Aliens: Extermination* crashes ~20s after TeknoParrot's *"Have Fun!"* (`0x00456DF1`) on every Wine runner because Wine rounds `.text` `SizeOfRawData` (`0x55DB6`) to 512 bytes instead of 4 KB, truncating 505 bytes of the HASP emulator + EEPROM. See [`docs/ALIENS_EXTERMINATION_WINE_FIX.md`](ALIENS_EXTERMINATION_WINE_FIX.md) and the automated GF(2) CRC32-preserving patcher [`tools/fix_aliens_extermination_wine.py`](../tools/fix_aliens_extermination_wine.py).
+   - For the full collected reference covering *The House of the Dead* series (*Remake*, *Scarlet Dawn*, *HOTD 3*, Model 2 `keisho`), *Point Blank X*, *Crisis Zone* (MAME & PS2), *Super Mario Brutality*, Sega CD (Menacer/Justifiers), SNES (hidden games + recoil), Atari 800 (no XG-1), and system-wide `use_guns=1` / `lightgun_map=true` baselines, see [`docs/GAME_AND_SYSTEM_FIXES.md`](GAME_AND_SYSTEM_FIXES.md).
+
 ---
 
 ## Optional Quick Tweaks (If Needed on Your LGL Build)

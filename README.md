@@ -7,7 +7,7 @@
   <a href="docs/UPGRADE_GUIDE_V43_TO_V45.md"><img src="https://img.shields.io/badge/Upgrade_Guide-v43_to_v45-1E293B?style=for-the-badge&amp;logo=linux&amp;logoColor=white" alt="Upgrade Guide v43 to v45" /></a>
   <img src="https://img.shields.io/badge/Lightgun_Tags-490_Games-16A34A?style=for-the-badge" alt="490 Tagged Lightgun Games" />
   <img src="https://img.shields.io/badge/Playlists-19_Franchises-7C3AED?style=for-the-badge" alt="19 Franchise Playlists" />
-  <a href="recoil/README.md"><img src="https://img.shields.io/badge/Sinden_Recoil-147_Presets-F59E0B?style=for-the-badge" alt="Sinden Recoil 147 Presets" /></a>
+  <a href="recoil/README.md"><img src="https://img.shields.io/badge/Sinden_Recoil-144_Presets-F59E0B?style=for-the-badge" alt="Sinden Recoil 144 Presets" /></a>
   <a href="https://github.com/Cheese-oOo/ps5-batocera-guide"><img src="https://img.shields.io/badge/Companion-PS5_Batocera_Guide-0EA5E9?style=for-the-badge" alt="Companion PS5 Guide" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-475569?style=for-the-badge" alt="MIT License" /></a>
 </p>
@@ -30,6 +30,8 @@ An **unofficial** community toolkit of **19 lightgun franchise playlists**, **up
 | If You Want To… | Start Here |
 |---|---|
 | 🔄 **Upgrade an LGL v43 build cleanly to Batocera v45 / Butterfly** | [**LGL v43 → v45 Upgrade Guide & Fixes**](docs/UPGRADE_GUIDE_V43_TO_V45.md) |
+| 🧩 **Per-Game & System Fixes (*HOTD*, *Aliens*, *Crisis Zone*, Sega CD, SNES)** | [**Per-Game & System Fixes**](docs/GAME_AND_SYSTEM_FIXES.md) |
+| 👽 **Fix *Aliens: Extermination* Wine crash (`0x00456DF1`) + CRC32 + 1080p** | [**Aliens: Extermination Wine Fix**](docs/ALIENS_EXTERMINATION_WINE_FIX.md) |
 | 🚀 **Install the 19 lightgun playlists & `490` gun tags over Windows SMB / SSH** | [**Quick Install**](#quick-install) |
 | 🎯 **Auto-switch Sinden Single-Shot vs. Machine-Gun recoil per game** | [**Per-Game Sinden Recoil Suite**](recoil/README.md) |
 | 🛠️ **Regenerate playlists for your own custom ROM filenames** | [**Customizing & Demo Cleanup**](#customizing--stock-demo-cleanup) |
@@ -37,7 +39,7 @@ An **unofficial** community toolkit of **19 lightgun franchise playlists**, **up
 | 🎮 **Run Batocera Butterfly v45 + Sinden on PlayStation 5** | [**`Cheese-oOo/ps5-batocera-guide`**](https://github.com/Cheese-oOo/ps5-batocera-guide) |
 
 > [!NOTE]
-> **Tested & Verified Reference Build:** Batocera `45-dev / Butterfly` with an LGL lightgun library (`490` visible lightgun ROMs tagged across `51` system IDs in `gamesdb.xml`, `19` custom playlists totaling `475` entries across `351` unique ROMs, `147` verified per-game Sinden recoil presets, zero `/boot/overlay` edits, and `es_settings.cfg` + all pre-existing non-lightgun collections left untouched).
+> **Tested & Verified Reference Build:** Batocera `45-dev / Butterfly` with an LGL lightgun library (`490` visible lightgun ROMs tagged across `51` system IDs in `gamesdb.xml`, `19` custom playlists totaling `480` entries across `356` unique ROMs, `144` verified per-game Sinden recoil presets, zero `/boot/overlay` edits, and `es_settings.cfg` + all pre-existing non-lightgun collections left untouched).
 
 ---
 
@@ -63,7 +65,7 @@ flowchart TD
         ROMS["/userdata/roms/*<br/>(LGL Arcade, Console, PC &amp; SquashFS ROMs)"]:::data
         GDB["/userdata/system/configs/emulationstation/resources/gamesdb.xml<br/>(490 Lightgun Tags across 51 System IDs)"]:::es
         COLL["/userdata/system/configs/emulationstation/collections/custom-*.cfg<br/>(19 Franchise &amp; Theme Playlists)"]:::es
-        RECOIL["/userdata/system/scripts/sinden_recoil.sh<br/>(147 Per-Game Single / Machine-Gun Presets)"]:::recoil
+        RECOIL["/userdata/system/scripts/sinden_recoil.sh<br/>(144 Per-Game Single / Machine-Gun Presets)"]:::recoil
         PATCH["/userdata/system/lgl_v45_patches/apply_v45_patches.py<br/>(Python 3.14+ RAM Patcher via custom_service)"]:::upgrade
     end
 
@@ -109,7 +111,7 @@ Optional switches:
 - `-BatoceraHost <IP>` — if `batocera` does not resolve by hostname on your LAN
 - `-PlaylistsOnly` or `-TagsOnly` — install only playlists or only `gamesdb.xml`
 - `-WithRecoil` — also install per-game Sinden recoil scripts *(Sinden Lightguns only; run `chmod +x` over SSH if SMB omits execute bits)*
-- `-MergeRecoilOverrides` — implies `-WithRecoil` + sets `controllers.guns.recoil=gun` and merges all `147` LGL presets into `batocera.conf` (creates `.bak.recoil`)
+- `-MergeRecoilOverrides` — implies `-WithRecoil` + sets `controllers.guns.recoil=gun` and merges all `144` LGL presets into `batocera.conf` (creates `.bak.recoil`)
 - `-RemoveStockDemos` — also deletes Batocera's `28` bundled stock demo games
 
 Or copy manually over SMB:
@@ -127,7 +129,7 @@ bash tools/install.sh
 ```
 
 Useful flags:
-- `--with-recoil` / `--with-recoil-overrides` — install Sinden per-game recoil switcher (+ optionally merge the `147` LGL presets into `batocera.conf`)
+- `--with-recoil` / `--with-recoil-overrides` — install Sinden per-game recoil switcher (+ optionally merge the `144` LGL presets into `batocera.conf`)
 - `--remove-stock-demos` — remove Batocera's `28` bundled stock demos
 - `--playlists-only`, `--tags-only`, `--no-backup`
 
@@ -148,20 +150,20 @@ All paths use Batocera's `./roms/<system>/<file>` format and span MAME, FBNeo, M
 | [`collections/custom-house-of-the-dead.cfg`](collections/custom-house-of-the-dead.cfg) | House of the Dead | 17 |
 | [`collections/custom-virtua-cop.cfg`](collections/custom-virtua-cop.cfg) | Virtua Cop | 10 |
 | [`collections/custom-point-blank.cfg`](collections/custom-point-blank.cfg) | Point Blank | 12 |
-| [`collections/custom-lethal-enforcers.cfg`](collections/custom-lethal-enforcers.cfg) | Lethal Enforcers | 9 |
+| [`collections/custom-lethal-enforcers.cfg`](collections/custom-lethal-enforcers.cfg) | Lethal Enforcers | 10 |
 | [`collections/custom-big-buck-hunting.cfg`](collections/custom-big-buck-hunting.cfg) | Big Buck & Hunting | 46 |
-| [`collections/custom-operation-wolf.cfg`](collections/custom-operation-wolf.cfg) | Operation Wolf | 12 |
+| [`collections/custom-operation-wolf.cfg`](collections/custom-operation-wolf.cfg) | Operation Wolf | 13 |
 | [`collections/custom-resident-evil.cfg`](collections/custom-resident-evil.cfg) | Resident Evil | 4 |
-| [`collections/custom-area-51.cfg`](collections/custom-area-51.cfg) | Area 51 & Maximum Force | 7 |
+| [`collections/custom-area-51.cfg`](collections/custom-area-51.cfg) | Area 51 & Maximum Force | 8 |
 | [`collections/custom-ghost-squad.cfg`](collections/custom-ghost-squad.cfg) | Ghost Squad | 4 |
 | [`collections/custom-gunblade-la-machineguns.cfg`](collections/custom-gunblade-la-machineguns.cfg) | Gunblade NY & L.A. Machineguns | 5 |
-| [`collections/custom-jurassic-park.cfg`](collections/custom-jurassic-park.cfg) | Jurassic Park & Dinos | 7 |
-| [`collections/custom-aliens-terminator.cfg`](collections/custom-aliens-terminator.cfg) | Aliens & Terminator | 8 |
+| [`collections/custom-jurassic-park.cfg`](collections/custom-jurassic-park.cfg) | Jurassic Park & Dinos | 6 |
+| [`collections/custom-aliens-terminator.cfg`](collections/custom-aliens-terminator.cfg) | Aliens & Terminator | 9 |
 | [`collections/custom-american-laser-games.cfg`](collections/custom-american-laser-games.cfg) | American Laser Games & FMV | 22 |
 | [`collections/custom-zombies-horror.cfg`](collections/custom-zombies-horror.cfg) | Zombies & Horror | 65 |
-| [`collections/custom-wild-west.cfg`](collections/custom-wild-west.cfg) | Wild West | 39 |
-| [`collections/custom-movies-and-tv.cfg`](collections/custom-movies-and-tv.cfg) | Movies, TV & Anime Tie-Ins | 41 |
-| [`collections/custom-shooting-galleries.cfg`](collections/custom-shooting-galleries.cfg) | Shooting Galleries & Mini-Games | 70 |
+| [`collections/custom-wild-west.cfg`](collections/custom-wild-west.cfg) | Wild West | 40 |
+| [`collections/custom-movies-and-tv.cfg`](collections/custom-movies-and-tv.cfg) | Movies, TV & Anime Tie-Ins | 40 |
+| [`collections/custom-shooting-galleries.cfg`](collections/custom-shooting-galleries.cfg) | Shooting Galleries & Mini-Games | 72 |
 | [`collections/custom-modern-hd-arcade.cfg`](collections/custom-modern-hd-arcade.cfg) | Modern HD Arcade & PC | 84 |
 
 ---
@@ -189,7 +191,7 @@ Batocera's EmulationStation ignores `gamelist.xml` `<genre>` tags for gun icons,
 | `mixed` | Hard single (`100`) on tap, quiet auto (`40`) if held after `25ms` | Hybrid tap/hold shooters |
 | `gun-quiet` / `machinegun` / `off` | Quiet single (`40`) / Max full-auto (`100`) / Disabled (`0`) | Quiet play / Heavy auto / Non-gun titles (*Fruit Ninja FX2*) |
 
-- Includes [`recoil/sinden_recoil_lgl_overrides.conf`](recoil/sinden_recoil_lgl_overrides.conf) with **147 pre-classified LGL overrides** (`batocera.conf` syntax) and [`recoil/install_sinden_recoil.sh`](recoil/install_sinden_recoil.sh) (`--merge-overrides` safely backs up `batocera.conf` and appends only missing keys).
+- Includes [`recoil/sinden_recoil_lgl_overrides.conf`](recoil/sinden_recoil_lgl_overrides.conf) with **144 pre-classified LGL overrides** (`batocera.conf` syntax) and [`recoil/install_sinden_recoil.sh`](recoil/install_sinden_recoil.sh) (`--merge-overrides` safely backs up `batocera.conf` and appends only missing keys).
 
 ---
 
@@ -236,12 +238,14 @@ Copy-paste ready prompts for **Antigravity**, **Claude Code**, **Codex**, or **C
 
 | Path | Purpose |
 |---|---|
-| [`collections/`](collections/) | `19` curated EmulationStation `custom-*.cfg` lightgun playlists (`475` entries / `351` unique ROMs) |
+| [`collections/`](collections/) | `19` curated EmulationStation `custom-*.cfg` lightgun playlists (`480` entries / `356` unique ROMs) |
 | [`resources/gamesdb.xml`](resources/gamesdb.xml) | Extended EmulationStation metadata database (`490` lightgun tags across `51` system IDs) |
 | [`upgrade-toolkit/`](upgrade-toolkit/) | LGL v43 → v45/Butterfly RAM boot patcher, post-upgrade doctor, safe services & hybrid ES configs |
 | [`docs/UPGRADE_GUIDE_V43_TO_V45.md`](docs/UPGRADE_GUIDE_V43_TO_V45.md) | Step-by-step upgrade runbook and breakdown of all v43 → v45 fixes |
-| [`recoil/`](recoil/) | Per-game Sinden Single-Shot / Machine-Gun recoil switcher (`147` LGL presets + CLI + installer) |
-| [`tools/`](tools/) | SMB & SSH installers, portable Python playlist generator (`generate_playlists.py`), demo cleaner |
+| [`docs/GAME_AND_SYSTEM_FIXES.md`](docs/GAME_AND_SYSTEM_FIXES.md) | Per-game & per-system fix reference (*HOTD* series, *Aliens*, *Crisis Zone*, *Point Blank X*, Sega CD, SNES, Atari 800) |
+| [`docs/ALIENS_EXTERMINATION_WINE_FIX.md`](docs/ALIENS_EXTERMINATION_WINE_FIX.md) | Deep-dive write-up for *Aliens: Extermination* Wine PE truncation, GF(2) CRC32 compensation & 1080p fix |
+| [`recoil/`](recoil/) | Per-game Sinden Single-Shot / Machine-Gun recoil switcher (`144` LGL presets + CLI + installer) |
+| [`tools/`](tools/) | SMB & SSH installers, portable Python playlist generator (`generate_playlists.py`), `fix_aliens_extermination_wine.py`, demo cleaner |
 | [`prompts/`](prompts/) | `4` copy-paste prompts for AI coding agents |
 
 ---

@@ -23,7 +23,7 @@ Leave Batocera's global default on **Single Shot** (`controllers.guns.recoil=gun
 | `mixed` | — | Hard single shot (`100`) on tap, quiet auto (`40`) if held after `25 ms` | `1` | `100` | `40` | `25 ms` |
 | `off` | `disabled`, `0` | Recoil disabled (e.g. *Fruit Ninja FX2*) | `0` | `100` | `40` | `150 ms` |
 
-- Included preset file [`sinden_recoil_lgl_overrides.conf`](sinden_recoil_lgl_overrides.conf) comes with **147 pre-classified overrides** (`machinegun-quiet` + `off`) verified against an LGL Batocera build (arcade + home consoles + retro computers + TeknoParrot/Wine `.wsquashfs`).
+- Included preset file [`sinden_recoil_lgl_overrides.conf`](sinden_recoil_lgl_overrides.conf) comes with **144 pre-classified overrides** (`machinegun-quiet` + `off`) verified against an LGL Batocera build (arcade + home consoles + retro computers + TeknoParrot/Wine `.wsquashfs`). *(Includes the SNES single-shot fix keeping *Yoshi's Safari*, *Battle Clash*, and *Metal Combat* on default `gun`.)*
 - Automatically preserves `LD_PRELOAD=/usr/lib/libjpeg.so.8` if running on PS5 Batocera (`/etc/init.d/S00ps5runexec`).
 
 ---
@@ -36,7 +36,7 @@ Leave Batocera's global default on **Single Shot** (`controllers.guns.recoil=gun
 bash recoil/install_sinden_recoil.sh
 ```
 
-### Install scripts + merge all 147 LGL overrides into `/userdata/system/batocera.conf`
+### Install scripts + merge all 144 LGL overrides into `/userdata/system/batocera.conf`
 
 ```sh
 bash recoil/install_sinden_recoil.sh --merge-overrides
